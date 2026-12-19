@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Background -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108"
+                android:type="linear">
+                <item android:color="#FF1E293B" android:offset="0.0" />
+                <item android:color="#FF0F172A" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Ring -->
+    <path
+        android:pathData="M54,22 A32,32 0 1 1 53.99,22 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#334155"
+        android:strokeWidth="1" />
+
+    <!-- Shield Shape -->
+    <path android:pathData="M54,28 L75,36.5 V52.5 C75,66.2 66.1,75.8 54,80.5 C41.9,75.8 33,66.2 33,52.5 V36.5 L54,28 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108"
+                android:type="linear">
+                <item android:color="#FF34D399" android:offset="0.0" />
+                <item android:color="#FF059669" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Lock Shackle -->
+    <path
+        android:pathData="M47.5,49 V44.5 C47.5,40.9 50.4,38 54,38 C57.6,38 60.5,40.9 60.5,44.5 V49"
+        android:fillColor="#00000000"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="108"
+                android:type="linear">
+                <item android:color="#FFF8FAFC" android:offset="0.0" />
+                <item android:color="#FFCBD5E1" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Lock Body -->
+    <path
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M47.5,48.5 H60.5 A3.5,3.5 0 0 1 64,52 V61 A3.5,3.5 0 0 1 60.5,64.5 H47.5 A3.5,3.5 0 0 1 44,61 V52 A3.5,3.5 0 0 1 47.5,48.5 Z" />
+
+    <!-- Keyhole -->
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M54,52.8 A2.2,2.2 0 1 1 53.99,52.8 Z" />
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M53,56.2 L52.5,60.2 H55.5 L55,56.2 Z" />
+</vector>

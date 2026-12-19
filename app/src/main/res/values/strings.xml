@@ -1,0 +1,218 @@
+<resources>
+    <!-- ================================================================= -->
+    <!-- Common & System Resources                                         -->
+    <!-- ================================================================= -->
+    <string name="app_name">App Safe</string>
+    <string name="accessibility_service_description">App Safe Accessibility Service protects your locked apps and prevents unauthorized uninstallation or force-stop attempts.</string>
+    <string name="accessibility_service_label">App Safe Protection Service</string>
+    <string name="device_admin_description">Device Administrator permissions prevent unauthorized uninstallation of App Safe without Master Password confirmation.</string>
+    <string name="word_app">App</string>
+    <string name="word_apps">Apps</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_unlock">Unlock</string>
+    <string name="btn_back">Back</string>
+
+    <!-- ================================================================= -->
+    <!-- Main Activity & Navigation Drawer                                 -->
+    <!-- ================================================================= -->
+    <string name="gatekeeper_title">App Safe Gatekeeper</string>
+    <string name="gatekeeper_subtitle">Enter Master Password to access App Safe</string>
+    <string name="drawer_subtitle">Security Gatekeeper</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_app_lock">App Lock</string>
+    <string name="nav_app_block">App Block</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_about">About</string>
+    <string name="auth_error_lockout_active">Too many failed attempts (4/4). Lockout active for 30 minutes.</string>
+    <string name="auth_error_incorrect_master_pin_retries">Incorrect Master PIN. %1$d retry attempts remaining.</string>
+    <string name="auth_error_incorrect_pin_retries">Incorrect PIN. %1$d retry attempts remaining.</string>
+    <string name="auth_error_master_pin_blocked">Incorrect Master PIN. Application remains blocked.</string>
+    <string name="auth_error_generic">Authentication error.</string>
+
+    <!-- ================================================================= -->
+    <!-- Home Screen (Overview Dashboard)                                  -->
+    <!-- ================================================================= -->
+    <string name="home_title">App Safe Overview</string>
+    <string name="home_lockout_title">Gatekeeper Lockout Active</string>
+    <string name="home_lockout_subtitle">30-minute security lockout active due to multiple failed PIN attempts.</string>
+    <string name="home_locked_apps_title">Locked Apps</string>
+    <string name="home_locked_apps_count">%1$d %2$s Locked</string>
+    <string name="home_no_locked_apps">No applications currently locked</string>
+    <string name="home_blocked_apps_title">Blocked Apps</string>
+    <string name="home_blocked_apps_count">%1$d %2$s Blocked</string>
+    <string name="home_no_blocked_apps">No applications currently blocked</string>
+    <string name="home_protection_engine_title">System Protection Engine</string>
+    <string name="home_protection_overlay">Window Overlay Privacy Shield</string>
+    <string name="home_protection_recents">Recents Task Anti-Peeking Guard</string>
+    <string name="home_protection_sqlcipher">SQLCipher Database Encryption</string>
+    <string name="status_active">Active</string>
+    <string name="status_enforced">Enforced</string>
+    <string name="status_aes">AES-256 GCM</string>
+
+    <!-- ================================================================= -->
+    <!-- App Lock Dashboard Screen                                         -->
+    <!-- ================================================================= -->
+    <string name="dashboard_title">App Lock Dashboard</string>
+    <string name="dashboard_master_lockout_title">Master PIN Lockout Active</string>
+    <string name="dashboard_master_lockout_desc">Gatekeeper lockout triggered after 4 failed attempts.</string>
+    <string name="search_placeholder">Search apps by name or package…</string>
+    <string name="tab_all">All</string>
+    <string name="tab_locked">Locked</string>
+    <string name="tab_unlocked">Unlocked</string>
+    <string name="tab_locked_out">Locked Out</string>
+    <string name="no_apps_locked_out">No applications are currently locked out.</string>
+    <string name="no_apps_found">No applications found.</string>
+    <string name="badge_work">Work</string>
+    <string name="badge_clone">Clone</string>
+    <string name="lockout_active_mins">⚠️ Security Lockout Active (%1$dm remaining)</string>
+    <string name="dedicated_pin_configured">★ Dedicated Per-App PIN Configured</string>
+    <string name="hint_prefix">💡 Hint: %1$s</string>
+    <string name="custom_pin_dialog_title">Configure PIN &amp; Hint for %1$s</string>
+    <string name="custom_pin_dialog_desc">Configure an optional dedicated PIN and password hint for %1$s.</string>
+    <string name="custom_pin_label">Dedicated PIN (4&#8211;6 digits, optional)</string>
+    <string name="password_hint_label">Password Hint (Optional)</string>
+    <string name="password_hint_placeholder">e.g., Mom\'s birthday or graduation year</string>
+    <string name="btn_clear_pin_hint">Clear PIN &amp; Hint</string>
+
+    <!-- ================================================================= -->
+    <!-- App Block Controls Screen                                         -->
+    <!-- ================================================================= -->
+    <string name="app_block_title">App Block Controls</string>
+    <string name="btn_block_custom_package">Block Custom Package</string>
+    <string name="btn_refresh_app_list">Refresh App List</string>
+    <string name="tab_blocked">Blocked</string>
+    <string name="tab_unblocked">Unblocked</string>
+    <string name="no_apps_currently_blocked">No applications are currently blocked.</string>
+    <string name="all_apps_currently_blocked">All applications are currently blocked.</string>
+    <string name="badge_application_blocked">⛔ Application Blocked</string>
+    <string name="add_block_dialog_title">Block Application / Package</string>
+    <string name="tab_select_app">Select App</string>
+    <string name="tab_custom_package">Custom Package</string>
+    <string name="search_installed_apps_placeholder">Search installed apps…</string>
+    <string name="btn_block">Block</string>
+    <string name="custom_package_desc">Enter the exact package name of the app to block (e.g., com.tiktok.app).</string>
+    <string name="package_name_label">Package Name</string>
+    <string name="package_name_placeholder">e.g. com.example.app</string>
+    <string name="btn_block_package">Block Package</string>
+
+    <!-- ================================================================= -->
+    <!-- Settings Screen                                                   -->
+    <!-- ================================================================= -->
+    <string name="settings_title">App Safe Settings</string>
+    <string name="section_credentials">Security Credentials</string>
+    <string name="btn_change_master_pin">Change Master Password</string>
+    <string name="btn_change_common_pin">Change Common App PIN</string>
+    <string name="section_biometric">Biometric Authentication</string>
+    <string name="biometric_appsafe_label">Biometric / Face Unlock for App Safe Master Lock</string>
+    <string name="biometric_locked_apps_label">Biometric / Face Unlock for Locked Applications</string>
+    <string name="face_unlock_label">Face ID / Auto-Scan Recognition</string>
+    <string name="face_unlock_desc">Automatically starts Biometric / Face recognition as soon as the lock screen appears</string>
+    <string name="section_theme">App Theme &amp; Appearance</string>
+    <string name="theme_select_label">Select Theme Mode</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_pitch_black">Pitch Black</string>
+    <string name="section_lock_customization">Lock Screen Customization</string>
+    <string name="hint_badge_label">Dedicated PIN Hint Badge</string>
+    <string name="hint_badge_desc">Displays a subtle indicator when an app uses a dedicated PIN</string>
+    <string name="artwork_label">Lock Screen Vector Artwork</string>
+    <string name="artwork_desc">Renders animated outlines</string>
+    <string name="recents_shield_label">Recents Privacy Shield (Blur/Hide Recents)</string>
+    <string name="recents_shield_desc">Prevents content peeking of locked apps in task switcher Overview</string>
+    <string name="master_pin_block_page_label">Master PIN Unblock on App Block Page</string>
+    <string name="master_pin_block_page_desc">Shows the option to enter Master PIN to unblock an app directly on the block screen</string>
+    <string name="section_relock">Relock Behavior</string>
+    <string name="relock_timeout_label">Select Relock Timeout</string>
+    <string name="relock_immediate">Immediate</string>
+    <string name="relock_1min">1 Minute</string>
+    <string name="relock_5min">5 Minutes</string>
+    <string name="section_anti_tamper">Anti-Tamper &amp; Self-Protection</string>
+    <string name="device_admin_title">Uninstall Block (Device Admin)</string>
+    <string name="status_disabled">Disabled</string>
+    <string name="device_admin_explanation">Prevents unauthorized uninstallation of App Safe.</string>
+    <string name="btn_manage">Manage</string>
+    <string name="btn_enable">Enable</string>
+    <string name="dialog_change_master_pin_title">Change Master PIN</string>
+    <string name="dialog_change_common_pin_title">Change Common App PIN</string>
+    <string name="pin_mismatch_error">PINs must match and be 4&#8211;6 digits.</string>
+    <string name="new_pin_label">New PIN (4&#8211;6 digits)</string>
+    <string name="confirm_pin_label">Confirm New PIN</string>
+    <string name="content_desc_hide_pin">Hide PIN</string>
+    <string name="content_desc_show_pin">Show PIN</string>
+
+    <!-- ================================================================= -->
+    <!-- Onboarding Setup Wizard Screen                                    -->
+    <!-- ================================================================= -->
+    <string name="onboarding_title">App Safe Setup Wizard</string>
+    <string name="pin_length_mismatch_error">PINs must match and be 4 to 6 digits in length.</string>
+    <string name="onboarding_step1_title">Step 1: Create Master Password</string>
+    <string name="onboarding_step1_desc">The Master Password protects App Safe settings, prevents unauthorized uninstallation, and gates app list configuration.</string>
+    <string name="master_pin_label">Enter Master PIN (4&#8211;6 digits)</string>
+    <string name="confirm_master_pin_label">Confirm Master PIN</string>
+    <string name="btn_next_common_pin">Next: Common App PIN</string>
+    <string name="onboarding_step2_title">Step 2: Create Common App PIN</string>
+    <string name="onboarding_step2_desc">The Common App PIN will be the default unlock credential for all locked applications.</string>
+    <string name="common_pin_label">Enter Common App PIN (4&#8211;6 digits)</string>
+    <string name="confirm_common_pin_label">Confirm Common App PIN</string>
+    <string name="btn_next_permissions">Next: Permissions</string>
+    <string name="onboarding_step3_title">Step 3: Grant System Permissions</string>
+    <string name="onboarding_step3_desc">App Safe requires Accessibility and Usage Access permissions to intercept app launches and enforce lock rules.</string>
+    <string name="perm_accessibility_title">Accessibility Service</string>
+    <string name="perm_accessibility_desc">Enables instant window detection &amp; Settings protection.</string>
+    <string name="perm_usage_title">Usage Access Permission</string>
+    <string name="perm_usage_desc">Enables background monitoring &amp; Direct Boot sweeps.</string>
+    <string name="perm_overlay_title">Display Over Other Apps</string>
+    <string name="perm_overlay_desc">Allows overlaying the lock screen over locked apps.</string>
+    <string name="btn_complete_setup">Complete Setup</string>
+    <string name="status_granted">Granted</string>
+    <string name="btn_grant">Grant</string>
+
+    <!-- ================================================================= -->
+    <!-- About Screen                                                      -->
+    <!-- ================================================================= -->
+    <string name="about_title">About App Safe</string>
+    <string name="about_version">Version 1.0.0</string>
+    <string name="about_badge">Encrypted Security Gatekeeper</string>
+    <string name="about_contact_title">Developer Contact &amp; Support</string>
+    <string name="about_team">Vishnu Vijay</string>
+    <string name="about_email">Support Email: support@dailysoft.com</string>
+    <string name="about_website">https://github.com/vishnu-v-m/</string>
+    <string name="about_arch_title">Security Architecture</string>
+    <string name="about_arch_details">App Safe uses privacy-first database encryption, hardware-backed keys, and real-time screen shields to protect your applications.</string>
+    <string name="about_arch_url">https://github.com/vishnu-v-m/AppSafe</string>
+    <string name="about_arch_link_text">View Security Architecture on GitHub →</string>
+    <string name="about_copyright">© 2026 DailySoft. All rights reserved.</string>
+
+    <!-- ================================================================= -->
+    <!-- Lock Screen Component &amp; Lock Overlay Activity                     -->
+    <!-- ================================================================= -->
+    <string name="lock_blocked_title">Application Blocked</string>
+    <string name="lock_blocked_subtitle">%1$s is restricted by App Safe</string>
+    <string name="lock_master_required_title">Master Password Required</string>
+    <string name="lock_security_interception">App Safe Security Interception</string>
+    <string name="lock_blocked_card_msg">App Safe has restricted access to this application. Tap below to return to the home screen.</string>
+    <string name="btn_return_home">Return to Home Screen</string>
+    <string name="btn_unblock_master_pin">Unblock Application (Master PIN)</string>
+    <string name="lock_unblock_app_title">Unblock Application</string>
+    <string name="lock_unblock_app_subtitle">Enter Master PIN to remove restriction</string>
+    <string name="badge_dedicated_pin">★ Dedicated Per-App PIN Required</string>
+    <string name="lockout_countdown_msg">⛔ Security lockout active (4 failed attempts). Try again in %1$s.</string>
+    <string name="lockout_master_countdown_msg">⛔ Security lockout active (4 failed attempts). Please try again in %1$s.</string>
+    <string name="lockout_app_countdown_msg">⛔ Security lockout active (4 failed attempts). Try again in %1$s or manage from App Safe.</string>
+    <string name="biometric_prompt_master_title">Master Unlock</string>
+    <string name="biometric_prompt_app_title">Unlock Application</string>
+    <string name="biometric_prompt_subtitle">Confirm your identity to proceed</string>
+    <string name="biometric_prompt_negative">Use PIN</string>
+    <string name="locked_app_fallback_label">Locked Application</string>
+
+    <!-- ================================================================= -->
+    <!-- Window Overlay Privacy Shield &amp; Background Services               -->
+    <!-- ================================================================= -->
+    <string name="notif_channel_name">App Safe Protection Engine</string>
+    <string name="notif_channel_desc">Monitors app lock events and provides anti-tamper security protection.</string>
+    <string name="notif_title">App Safe Active</string>
+    <string name="notif_content">App Safe is actively guarding your applications.</string>
+    <string name="privacy_shield_text">App Safe Security Shield Active</string>
+</resources>
