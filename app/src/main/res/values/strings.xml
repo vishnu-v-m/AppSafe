@@ -177,13 +177,20 @@
     <string name="about_badge">Encrypted Security Gatekeeper</string>
     <string name="about_contact_title">Developer Contact &amp; Support</string>
     <string name="about_team">Vishnu Vijay</string>
-    <string name="about_email">Support Email: support@dailysoft.com</string>
-    <string name="about_website">https://github.com/vishnu-v-m/</string>
+    <string name="about_github_label">GitHub Profile</string>
+    <string name="about_website">https://github.com/vishnu-v-m</string>
+    <string name="about_repo_title">Source Code &amp; Repository</string>
+    <string name="about_repo_name">vishnu-v-m/AppSafe</string>
+    <string name="about_repo_meta">Public · Open Source · Branch: main · Apache 2.0</string>
+    <string name="about_repo_url">https://github.com/vishnu-v-m/AppSafe</string>
+    <string name="about_repo_link_text">View Repository on GitHub →</string>
+    <string name="about_repo_issues_url">https://github.com/vishnu-v-m/AppSafe/issues</string>
+    <string name="about_repo_issues_link_text">Report an Issue on GitHub →</string>
     <string name="about_arch_title">Security Architecture</string>
     <string name="about_arch_details">App Safe uses privacy-first database encryption, hardware-backed keys, and real-time screen shields to protect your applications.</string>
-    <string name="about_arch_url">https://github.com/vishnu-v-m/AppSafe</string>
+    <string name="about_arch_url">https://github.com/vishnu-v-m/AppSafe#readme</string>
     <string name="about_arch_link_text">View Security Architecture on GitHub →</string>
-    <string name="about_copyright">© 2026 DailySoft. All rights reserved.</string>
+    <string name="about_copyright">© 2026 DailySoft / Vishnu Vijay · Apache License 2.0</string>
 
     <!-- ================================================================= -->
     <!-- Lock Screen Component &amp; Lock Overlay Activity                     -->
