@@ -18,4 +18,5 @@ local.properties
 /instructions/
 /.idea/deploymentTargetSelector.xml
 /.idea/deviceManager.xml
+/app/release/
 
