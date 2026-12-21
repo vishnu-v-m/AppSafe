@@ -51,6 +51,9 @@ class AuthenticateAppUseCase @Inject constructor(
         if (lockedApp != null && !lockedApp.customPinHash.isNullOrEmpty() && !lockedApp.customPinSalt.isNullOrEmpty()) {
             val matchesCustom = SecurityUtils.verifyCredential(rawPin, lockedApp.customPinSalt, lockedApp.customPinHash)
             return@withContext if (matchesCustom) {
+                if (SecurityUtils.needsRehash(lockedApp.customPinHash)) {
+                    repository.setCustomPinForApp(identity, rawPin, lockedApp.passwordHint)
+                }
                 sessionManager.recordAuthentication(identity)
                 AuthResult.Success
             } else {

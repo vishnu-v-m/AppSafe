@@ -63,7 +63,11 @@ class SecurePreferences @Inject constructor(
     fun verifyMasterPin(rawPin: String): Boolean {
         val hash = prefs.getString(KEY_MASTER_HASH, null) ?: return false
         val salt = prefs.getString(KEY_MASTER_SALT, null) ?: return false
-        return SecurityUtils.verifyCredential(rawPin, salt, hash)
+        val valid = SecurityUtils.verifyCredential(rawPin, salt, hash)
+        if (valid && SecurityUtils.needsRehash(hash)) {
+            setMasterPin(rawPin)
+        }
+        return valid
     }
 
     fun isMasterPinSet(): Boolean = prefs.getBoolean(KEY_MASTER_SET, false)
@@ -82,7 +86,11 @@ class SecurePreferences @Inject constructor(
     fun verifyCommonPin(rawPin: String): Boolean {
         val hash = prefs.getString(KEY_COMMON_HASH, null) ?: return false
         val salt = prefs.getString(KEY_COMMON_SALT, null) ?: return false
-        return SecurityUtils.verifyCredential(rawPin, salt, hash)
+        val valid = SecurityUtils.verifyCredential(rawPin, salt, hash)
+        if (valid && SecurityUtils.needsRehash(hash)) {
+            setCommonPin(rawPin)
+        }
+        return valid
     }
 
     fun isCommonPinSet(): Boolean = prefs.getBoolean(KEY_COMMON_SET, false)

@@ -2,7 +2,6 @@ package com.dailysoft.appsafe.ui.lockscreen
 
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
@@ -18,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.dailysoft.appsafe.R
 import com.dailysoft.appsafe.data.repository.AppSafeRepository
+import com.dailysoft.appsafe.data.security.SecurityUtils
 import com.dailysoft.appsafe.domain.model.AppIdentity
 import com.dailysoft.appsafe.domain.session.SessionManager
 import com.dailysoft.appsafe.domain.usecase.AuthResult
@@ -52,7 +52,7 @@ class LockOverlayActivity : FragmentActivity() {
     private var remainingLockoutMillis by mutableStateOf(0L)
 
     private val targetKey: String
-        get() = if (requireMasterPin) "master_pin" else "${targetPackageName}_${targetUserId}"
+        get() = if (requireMasterPin || isAppBlockedState) MASTER_PIN_KEY else "${targetPackageName}_${targetUserId}"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,13 +80,13 @@ class LockOverlayActivity : FragmentActivity() {
             val blocked = repository.isAppBlocked(identity)
             isAppBlockedState = blocked || initialIsBlocked
 
+            // Always enforce lockout state (uses master_pin key when app is blocked or master PIN is required)
+            checkLockoutStatus()
+
             if (!isAppBlockedState) {
                 val lockedApp = repository.getLockedApp(identity)
                 hasDedicatedPin = !lockedApp?.customPinHash.isNullOrEmpty() && !requireMasterPin
                 passwordHint = if (!requireMasterPin) lockedApp?.passwordHint else null
-
-                // Initial Lockout Check
-                checkLockoutStatus()
 
                 val isBiometricEnabled = if (requireMasterPin) {
                     repository.isBiometricForAppSafeEnabled()
@@ -165,19 +165,27 @@ class LockOverlayActivity : FragmentActivity() {
     }
 
     private fun handlePinSubmission(pin: String) {
+        checkLockoutStatus()
         if (isLockedOut) return
 
         CoroutineScope(Dispatchers.Main).launch {
             val identity = AppIdentity(targetPackageName, targetUserId)
             if (isAppBlockedState) {
-                // Verify Master PIN to UNBLOCK the application
+                // Verify Master PIN to UNBLOCK the application with full lockout tracking
                 val result = authenticateAppUseCase.authenticateMasterPin(pin, identity)
-                if (result is AuthResult.Success) {
-                    repository.unblockPackage(targetPackageName, targetUserId)
-                    WindowOverlayManager.hidePrivacyShield(this@LockOverlayActivity)
-                    finish()
-                } else {
-                    errorMessage = getString(R.string.auth_error_master_pin_blocked)
+                when (result) {
+                    is AuthResult.Success -> {
+                        repository.resetFailedAttempts(MASTER_PIN_KEY)
+                        repository.unblockPackage(targetPackageName, targetUserId)
+                        WindowOverlayManager.hidePrivacyShield(this@LockOverlayActivity)
+                        finish()
+                    }
+                    is AuthResult.InvalidCredential -> {
+                        handleFailedAttempt(isMaster = true)
+                    }
+                    else -> {
+                        errorMessage = getString(R.string.auth_error_generic)
+                    }
                 }
                 return@launch
             }
@@ -196,16 +204,7 @@ class LockOverlayActivity : FragmentActivity() {
                     finish()
                 }
                 is AuthResult.InvalidCredential -> {
-                    val attempts = repository.incrementFailedAttempts(targetKey)
-                    if (attempts >= 4) {
-                        repository.setLockoutTimestamp(targetKey, System.currentTimeMillis())
-                        isLockedOut = true
-                        remainingLockoutMillis = repository.getRemainingLockoutMillis(targetKey)
-                        errorMessage = getString(R.string.auth_error_lockout_active)
-                    } else {
-                        val retriesLeft = 4 - attempts
-                        errorMessage = getString(R.string.auth_error_incorrect_pin_retries, retriesLeft)
-                    }
+                    handleFailedAttempt(isMaster = requireMasterPin)
                 }
                 else -> {
                     errorMessage = getString(R.string.auth_error_generic)
@@ -214,20 +213,45 @@ class LockOverlayActivity : FragmentActivity() {
         }
     }
 
+    private fun handleFailedAttempt(isMaster: Boolean) {
+        val key = if (isMaster) MASTER_PIN_KEY else targetKey
+        val attempts = repository.incrementFailedAttempts(key)
+        if (attempts >= MAX_FAILED_ATTEMPTS) {
+            repository.setLockoutTimestamp(key, System.currentTimeMillis())
+            isLockedOut = true
+            remainingLockoutMillis = repository.getRemainingLockoutMillis(key)
+            errorMessage = getString(R.string.auth_error_lockout_active)
+        } else {
+            val retriesLeft = MAX_FAILED_ATTEMPTS - attempts
+            errorMessage = if (isMaster) {
+                getString(R.string.auth_error_incorrect_master_pin_retries, retriesLeft)
+            } else {
+                getString(R.string.auth_error_incorrect_pin_retries, retriesLeft)
+            }
+        }
+    }
+
     private fun showBiometricPrompt() {
         if (isAppBlockedState || isLockedOut) return
 
-        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK
+        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG
         val biometricManager = BiometricManager.from(this)
         val canAuth = biometricManager.canAuthenticate(authenticators)
 
         if (canAuth == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE || canAuth == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE) {
-            Toast.makeText(this, "Biometric authentication hardware unavailable", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Strong biometric authentication hardware unavailable", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (canAuth == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) {
-            Toast.makeText(this, "Please set up Fingerprint or Face Unlock in Settings", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Please set up strong Fingerprint or Face Unlock in Settings", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val cryptoObject = try {
+            BiometricPrompt.CryptoObject(SecurityUtils.createBiometricCipher())
+        } catch (_: Exception) {
+            Toast.makeText(this, "Strong biometric key unavailable. Please use your PIN.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -236,16 +260,17 @@ class LockOverlayActivity : FragmentActivity() {
             .setTitle(if (requireMasterPin) getString(R.string.biometric_prompt_master_title) else getString(R.string.biometric_prompt_app_title))
             .setSubtitle(getString(R.string.biometric_prompt_subtitle))
             .setNegativeButtonText(getString(R.string.biometric_prompt_negative))
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            promptInfoBuilder.setAllowedAuthenticators(authenticators)
-        }
+            .setAllowedAuthenticators(authenticators)
 
         val promptInfo = promptInfoBuilder.build()
 
         val biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 super.onAuthenticationSucceeded(result)
+                if (!SecurityUtils.verifyBiometricCrypto(result.cryptoObject?.cipher)) {
+                    Toast.makeText(this@LockOverlayActivity, "Biometric verification failed. Please use your PIN.", Toast.LENGTH_SHORT).show()
+                    return
+                }
                 if (!isAppBlockedState) {
                     sessionManager.recordAuthentication(AppIdentity(targetPackageName, targetUserId))
                     WindowOverlayManager.hidePrivacyShield(this@LockOverlayActivity)
@@ -262,7 +287,7 @@ class LockOverlayActivity : FragmentActivity() {
         })
 
         try {
-            biometricPrompt.authenticate(promptInfo)
+            biometricPrompt.authenticate(promptInfo, cryptoObject)
         } catch (e: Exception) {
             e.printStackTrace()
             Toast.makeText(this, "Biometric Prompt error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
@@ -318,5 +343,7 @@ class LockOverlayActivity : FragmentActivity() {
         const val EXTRA_USER_ID = "extra_user_id"
         const val EXTRA_REQUIRE_MASTER_PIN = "extra_require_master_pin"
         const val EXTRA_IS_BLOCKED = "extra_is_blocked"
+        private const val MASTER_PIN_KEY = "master_pin"
+        private const val MAX_FAILED_ATTEMPTS = 4
     }
 }

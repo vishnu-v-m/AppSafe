@@ -1,6 +1,9 @@
 package com.dailysoft.appsafe
 
-import android.os.Build
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
@@ -30,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.dailysoft.appsafe.R
+import com.dailysoft.appsafe.data.security.SecurityUtils
 import com.dailysoft.appsafe.ui.MainViewModel
 import com.dailysoft.appsafe.ui.about.AboutScreen
 import com.dailysoft.appsafe.ui.block.AppBlockScreen
@@ -47,13 +51,45 @@ class MainActivity : FragmentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                viewModel.clearAuthentication()
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.checkStatus()
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Revoke in-memory authentication when backgrounded or locked, while preserving config changes
+        if (!isChangingConfigurations) {
+            viewModel.clearAuthentication()
+        }
+    }
+
+    override fun onDestroy() {
+        try {
+            unregisterReceiver(screenOffReceiver)
+        } catch (_: IllegalArgumentException) {
+            // Receiver was not registered
+        }
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        ContextCompat.registerReceiver(
+            this,
+            screenOffReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_OFF),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         // PRIVACY & SCREENSHOT LEAK SHIELD: Enforce FLAG_SECURE
         window.setFlags(
@@ -91,6 +127,18 @@ class MainActivity : FragmentActivity() {
 
                     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
                     val scope = rememberCoroutineScope()
+
+                    LaunchedEffect(isAuthenticated) {
+                        if (!isAuthenticated) {
+                            isMasterLockedOut = viewModel.isMasterLockedOut()
+                            remainingMasterLockoutMillis = if (isMasterLockedOut) {
+                                viewModel.getRemainingMasterLockoutMillis()
+                            } else {
+                                0L
+                            }
+                            authErrorMessage = null
+                        }
+                    }
 
                     LaunchedEffect(isMasterLockedOut) {
                         while (isMasterLockedOut) {
@@ -331,17 +379,24 @@ class MainActivity : FragmentActivity() {
     private fun showMasterBiometricPrompt() {
         if (viewModel.isMasterLockedOut()) return
 
-        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK
+        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG
         val biometricManager = BiometricManager.from(this)
         val canAuth = biometricManager.canAuthenticate(authenticators)
 
         if (canAuth == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE || canAuth == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE) {
-            Toast.makeText(this, "Biometric authentication hardware unavailable", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Strong biometric authentication hardware unavailable", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (canAuth == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) {
-            Toast.makeText(this, "Please set up Fingerprint or Face Unlock in Settings", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Please set up strong Fingerprint or Face Unlock in Settings", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val cryptoObject = try {
+            BiometricPrompt.CryptoObject(SecurityUtils.createBiometricCipher())
+        } catch (_: Exception) {
+            Toast.makeText(this, "Strong biometric key unavailable. Please use your Master PIN.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -350,16 +405,17 @@ class MainActivity : FragmentActivity() {
             .setTitle(getString(R.string.biometric_prompt_master_title))
             .setSubtitle(getString(R.string.biometric_prompt_subtitle))
             .setNegativeButtonText(getString(R.string.biometric_prompt_negative))
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            promptInfoBuilder.setAllowedAuthenticators(authenticators)
-        }
+            .setAllowedAuthenticators(authenticators)
 
         val promptInfo = promptInfoBuilder.build()
 
         val biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 super.onAuthenticationSucceeded(result)
+                if (!SecurityUtils.verifyBiometricCrypto(result.cryptoObject?.cipher)) {
+                    Toast.makeText(this@MainActivity, "Biometric verification failed. Please use your Master PIN.", Toast.LENGTH_SHORT).show()
+                    return
+                }
                 viewModel.resetMasterLockout()
                 viewModel.setAuthenticated(true)
             }
@@ -373,7 +429,7 @@ class MainActivity : FragmentActivity() {
         })
 
         try {
-            biometricPrompt.authenticate(promptInfo)
+            biometricPrompt.authenticate(promptInfo, cryptoObject)
         } catch (e: Exception) {
             e.printStackTrace()
             Toast.makeText(this, "Biometric Prompt error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()

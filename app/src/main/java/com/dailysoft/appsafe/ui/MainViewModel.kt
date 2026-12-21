@@ -109,6 +109,13 @@ class MainViewModel @Inject constructor(
         _isAuthenticated.value = auth
     }
 
+    /**
+     * Revokes in-memory authentication when App Safe is backgrounded or the device screen turns off.
+     */
+    fun clearAuthentication() {
+        _isAuthenticated.value = false
+    }
+
     fun verifyMasterPin(pin: String): Boolean {
         val matches = repository.verifyMasterPin(pin)
         if (matches) {
